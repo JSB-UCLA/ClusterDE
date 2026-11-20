@@ -16,6 +16,9 @@
     <loc>https://jsb-ucla.github.io/ClusterDE/articles/ClusterDE-microbiome.html</loc>
   </url>
   <url>
+    <loc>https://jsb-ucla.github.io/ClusterDE/articles/ClusterDE-monocyte-scrna-fast.html</loc>
+  </url>
+  <url>
     <loc>https://jsb-ucla.github.io/ClusterDE/articles/ClusterDE-monocyte-scrna.html</loc>
   </url>
   <url>
@@ -38,6 +41,9 @@
   </url>
   <url>
     <loc>https://jsb-ucla.github.io/ClusterDE/index.html</loc>
+  </url>
+  <url>
+    <loc>https://jsb-ucla.github.io/ClusterDE/reference/calcNullPval.html</loc>
   </url>
   <url>
     <loc>https://jsb-ucla.github.io/ClusterDE/reference/callDE.html</loc>

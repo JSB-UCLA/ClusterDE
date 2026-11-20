@@ -43,6 +43,7 @@
   <div class="dropdown-menu" aria-labelledby="dropdown-articles">
     <a class="dropdown-item" href="../articles/ClusterDE-bulk-microarray.html">Perform ClusterDE on a bulk microarray dataset</a>
     <a class="dropdown-item" href="../articles/ClusterDE-microbiome.html">Perform ClusterDE on a microbiome dataset</a>
+    <a class="dropdown-item" href="../articles/ClusterDE-monocyte-scrna-fast.html">Perform ClusterDE-Fast on a PBMC dataset</a>
     <a class="dropdown-item" href="../articles/ClusterDE-monocyte-scrna.html">Perform ClusterDE on a monocyte scRNA dataset</a>
     <a class="dropdown-item" href="../articles/ClusterDE-pure-cellline.html">Perform ClusterDE on a pure cell-line dataset</a>
     <a class="dropdown-item" href="../articles/ClusterDE-scmultiome.html">Perform ClusterDE on a single-cell multiome dataset</a>
@@ -83,7 +84,7 @@ HealthBioinformatics IDP, University of California, Los
 Angeles<br><a class="author_email" href="mailto:#"></a><a href="mailto:dongyuansong@ucla.edu" class="email">dongyuansong@ucla.edu</a>
       </address>
                   
-            <h4 data-toc-skip class="date">20 October 2026</h4>
+            <h4 data-toc-skip class="date">19 November 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/SONGDONGYUAN1994/ClusterDE/blob/HEAD/vignettes/ClusterDE-pure-cellline.Rmd" class="external-link"><code>vignettes/ClusterDE-pure-cellline.Rmd</code></a></small>
       <div class="d-none name"><code>ClusterDE-pure-cellline.Rmd</code></div>
@@ -197,21 +198,21 @@ is designed for 1 vs 1 comparison; therefore, we set the resolution as
 <span><span class="co">#&gt; Warning: The default method for RunUMAP has changed from calling Python UMAP via reticulate to the R-native UWOT using the cosine metric</span></span>
 <span><span class="co">#&gt; To use Python UMAP via reticulate, set umap.method to 'umap-learn' and metric to 'correlation'</span></span>
 <span><span class="co">#&gt; This message will be shown once per session</span></span>
-<span><span class="co">#&gt; 15:34:29 UMAP embedding parameters a = 0.9922 b = 1.112</span></span>
-<span><span class="co">#&gt; 15:34:29 Read 758 rows and found 10 numeric columns</span></span>
-<span><span class="co">#&gt; 15:34:29 Using Annoy for neighbor search, n_neighbors = 30</span></span>
-<span><span class="co">#&gt; 15:34:29 Building Annoy index with metric = cosine, n_trees = 50</span></span>
+<span><span class="co">#&gt; 23:38:24 UMAP embedding parameters a = 0.9922 b = 1.112</span></span>
+<span><span class="co">#&gt; 23:38:24 Read 758 rows and found 10 numeric columns</span></span>
+<span><span class="co">#&gt; 23:38:24 Using Annoy for neighbor search, n_neighbors = 30</span></span>
+<span><span class="co">#&gt; 23:38:24 Building Annoy index with metric = cosine, n_trees = 50</span></span>
 <span><span class="co">#&gt; 0%   10   20   30   40   50   60   70   80   90   100%</span></span>
 <span><span class="co">#&gt; [----|----|----|----|----|----|----|----|----|----|</span></span>
 <span><span class="co">#&gt; **************************************************|</span></span>
-<span><span class="co">#&gt; 15:34:29 Writing NN index file to temp file /tmp/RtmpsptxiE/file281c4d74342ef2</span></span>
-<span><span class="co">#&gt; 15:34:29 Searching Annoy index using 1 thread, search_k = 3000</span></span>
-<span><span class="co">#&gt; 15:34:29 Annoy recall = 100%</span></span>
-<span><span class="co">#&gt; 15:34:29 Commencing smooth kNN distance calibration using 1 thread with target n_neighbors = 30</span></span>
-<span><span class="co">#&gt; 15:34:30 Initializing from normalized Laplacian + noise (using RSpectra)</span></span>
-<span><span class="co">#&gt; 15:34:30 Commencing optimization for 500 epochs, with 27914 positive edges</span></span>
-<span><span class="co">#&gt; 15:34:30 Using rng type: pcg</span></span>
-<span><span class="co">#&gt; 15:34:31 Optimization finished</span></span>
+<span><span class="co">#&gt; 23:38:24 Writing NN index file to temp file /tmp/RtmpA6Rhkx/file15f0594bb47b7</span></span>
+<span><span class="co">#&gt; 23:38:24 Searching Annoy index using 1 thread, search_k = 3000</span></span>
+<span><span class="co">#&gt; 23:38:25 Annoy recall = 100%</span></span>
+<span><span class="co">#&gt; 23:38:25 Commencing smooth kNN distance calibration using 1 thread with target n_neighbors = 30</span></span>
+<span><span class="co">#&gt; 23:38:25 Initializing from normalized Laplacian + noise (using RSpectra)</span></span>
+<span><span class="co">#&gt; 23:38:25 Commencing optimization for 500 epochs, with 27914 positive edges</span></span>
+<span><span class="co">#&gt; 23:38:25 Using rng type: pcg</span></span>
+<span><span class="co">#&gt; 23:38:26 Optimization finished</span></span>
 <span><span class="fu">Seurat</span><span class="fu">::</span><span class="fu"><a href="https://satijalab.org/seurat/reference/DimPlot.html" class="external-link">DimPlot</a></span><span class="op">(</span><span class="va">cellline</span>, reduction <span class="op">=</span> <span class="st">"umap"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span><span class="st">"Clustering result"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ClusterDE-pure-cellline_files/figure-html/unnamed-chunk-3-1.png" width="700"></p>
 <p>From the UMAP, the two clusters seem to be dubious. Although we do

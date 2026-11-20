@@ -26,6 +26,7 @@
   <div class="dropdown-menu" aria-labelledby="dropdown-articles">
     <a class="dropdown-item" href="../articles/ClusterDE-bulk-microarray.html">Perform ClusterDE on a bulk microarray dataset</a>
     <a class="dropdown-item" href="../articles/ClusterDE-microbiome.html">Perform ClusterDE on a microbiome dataset</a>
+    <a class="dropdown-item" href="../articles/ClusterDE-monocyte-scrna-fast.html">Perform ClusterDE-Fast on a PBMC dataset</a>
     <a class="dropdown-item" href="../articles/ClusterDE-monocyte-scrna.html">Perform ClusterDE on a monocyte scRNA dataset</a>
     <a class="dropdown-item" href="../articles/ClusterDE-pure-cellline.html">Perform ClusterDE on a pure cell-line dataset</a>
     <a class="dropdown-item" href="../articles/ClusterDE-scmultiome.html">Perform ClusterDE on a single-cell multiome dataset</a>
@@ -88,11 +89,11 @@
 
 
 <dt>FDR</dt>
-<dd><p>A numeric value of the target False Discovery Rate (FDR). Must be 'diff' or 'max'.</p></dd>
+<dd><p>A numeric value of the target False Discovery Rate (FDR). Default is 0.05.</p></dd>
 
 
 <dt>contrastScore</dt>
-<dd><p>A string value of the way to construct contrast scores. The choice can be</p></dd>
+<dd><p>A string value of the way to construct contrast scores. Must be 'diff' or 'max'. Default is 'diff'.</p></dd>
 
 
 <dt>correct</dt>
