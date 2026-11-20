@@ -46,6 +46,7 @@ For all detailed tutorials, please check the [website](https://jsb-ucla.github.i
 - [Perform ClusterDE on a single-cell multiome dataset](https://jsb-ucla.github.io/ClusterDE/articles/ClusterDE-scmultiome.html)
 - [Perform ClusterDE on a bulk microarray dataset](https://jsb-ucla.github.io/ClusterDE/articles/ClusterDE-bulk-microarray.html)
 - [Perform ClusterDE on a microbiome dataset](https://jsb-ucla.github.io/ClusterDE/articles/ClusterDE-microbiome.html)
+- [Perform ClusterDE-Fast on a PBMC dataset](https://jsb-ucla.github.io/ClusterDE/articles/ClusterDE-monocyte-scrna-fast.html)
 
 # API Reference
 

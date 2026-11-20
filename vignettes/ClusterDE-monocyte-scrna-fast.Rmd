@@ -1,0 +1,254 @@
+---
+title: "Perform ClusterDE-Fast on a PBMC dataset"
+author: 
+  - name: Dongyuan Song
+    affiliation:
+    - Department of Genetics & Genome Sciences, UConn Health 
+    - Bioinformatics IDP, University of California, Los Angeles
+    email: dongyuansong@ucla.edu
+  - name: Qingyang Wang
+    affiliation:
+    - Department of Statistics and Data Science, University of California, Los Angeles
+    email: qw802@g.ucla.edu
+output: 
+  BiocStyle::html_document:
+    self_contained: yes
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    code_folding: show
+date: "`r doc_date()`"
+package: "`r pkg_ver('ClusterDE')`"
+vignette: >
+  %\VignetteIndexEntry{ClusterDE-monocyte-scrna-fast_vignette}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}  
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+library(Seurat)
+library(ClusterDE)
+```
+
+# Download data
+The PBMC datasets are originally from `SeuratData`. We use one of them (10x Chromium (v3) from PBMC1 replicate). We filtered out some lowly epxressed genes to save computational time here.
+```{r}
+data(pbmc, package = "ClusterDE")
+```
+
+# Run the regular Seurat pipeline
+
+We perform the default Seurat clustering. Note that in real data analysis, the cell type label is usually unknown.
+
+```{r fig.width=12, fig.height=6}
+RNGkind("L'Ecuyer-CMRG")
+set.seed(123)
+pbmc <- Seurat::UpdateSeuratObject(pbmc)
+pbmc <- Seurat::NormalizeData(pbmc)
+pbmc <- Seurat::FindVariableFeatures(pbmc)
+pbmc <- Seurat::ScaleData(pbmc)
+pbmc <- Seurat::RunPCA(pbmc)
+pbmc <- Seurat::FindNeighbors(pbmc)
+pbmc <- Seurat::FindClusters(pbmc, resolution = 0.3)
+pbmc <- Seurat::RunUMAP(pbmc, dims = 1:10)
+p1 <- Seurat::DimPlot(pbmc, reduction = "umap", label = T) +
+  ggplot2::ggtitle("Clustering result") +
+  Seurat::NoLegend()
+p2 <- Seurat::DimPlot(pbmc, reduction = "umap", group.by = "CellType", label = T) +
+  Seurat::NoLegend()
+p1 + p2
+```
+
+In this vignette, we are interested in clusters 3 and 8, which approximately represent CD14+ and CD16+ monocytes.
+
+We perform the DE test between cluster 3 and 8. We subset the cluster 3 and 8 (`pbmc_sub`).
+```{r}
+pbmc_sub <- subset(x = pbmc, idents = c(3, 8))
+# Remove genes with zero variance
+non_zero_genes <- apply(Seurat::GetAssayData(pbmc_sub, layer = "counts"), 1, var) != 0
+pbmc_sub <- pbmc_sub[non_zero_genes,]
+
+original_markers <- Seurat::FindMarkers(
+  pbmc_sub,
+  ident.1 = 8,
+  ident.2 = 3,
+  min.pct = 0,
+  logfc.threshold = 0
+)
+```
+
+# PCA approximation for faster null data generation
+
+Generating many null data replicates can be time-consuming. ClusterDE-Fast is a PCA-based approximation that generates continuous log-normalized expression while preserving the genes in the target data with much less time. Here we generate 40 null replicates.
+```{r}
+null_data <- ClusterDE::constructNull(
+  obj = pbmc_sub,
+  approximation = "pca",
+  n_rep = 40,
+  n_pcs = 200
+)
+```
+
+The returned `null_data` contains all replicates. Because PCA-generated null data are continuous log-normalized expression rather than counts, we skip
+normalization and reuse the highly variable genes from the real reference data. Each replicate is independently processed, clustered into two groups, and tested for differential expression.
+```{r message=F, warning=F, results='hide'}
+target_hvg <- Seurat::VariableFeatures(pbmc_sub)
+
+null_pval_list <- lapply(
+  seq_along(null_data),
+  function(i) {
+    set.seed(123)
+    null_matrix <- null_data[[i]]
+
+    zero_matrix <- Matrix::Matrix(
+      0,
+      nrow(null_matrix),
+      ncol(null_matrix),
+      sparse = TRUE
+    )
+    rownames(zero_matrix) <- rownames(null_matrix)
+    colnames(zero_matrix) <- colnames(null_matrix)
+
+    null_object <- Seurat::CreateSeuratObject(zero_matrix)
+    null_object <- Seurat::SetAssayData(
+      null_object,
+      layer = "data",
+      new.data = null_matrix
+    )
+    Seurat::VariableFeatures(null_object) <- target_hvg
+
+    null_object <- Seurat::ScaleData(null_object)
+    null_object <- Seurat::RunPCA(
+      null_object,
+      npcs = min(50, ncol(null_object) - 1, nrow(null_object) - 1)
+    )
+    null_object <- Seurat::FindNeighbors(null_object)
+
+    right <- 0.3
+    null_object <- Seurat::FindClusters(null_object, resolution = right)
+    number_of_clusters <- length(unique(null_object$seurat_clusters))
+
+    while (number_of_clusters < 2) {
+      right <- right * 2
+      null_object <- Seurat::FindClusters(null_object, resolution = right)
+      number_of_clusters <- length(unique(null_object$seurat_clusters))
+    }
+
+    left <- 0
+    while (number_of_clusters != 2) {
+      mid <- (left + right) / 2
+      null_object <- Seurat::FindClusters(null_object, resolution = mid)
+      number_of_clusters <- length(unique(null_object$seurat_clusters))
+      if (number_of_clusters < 2) {
+        left <- mid
+      } else {
+        right <- mid
+      }
+    }
+    Seurat::Idents(null_object) <- paste0(
+      Seurat::DefaultAssay(null_object),
+      "_snn_res.",
+      right
+    )
+
+    null_clusters <- unique(Seurat::Idents(null_object))
+    null_markers <- Seurat::FindMarkers(
+      null_object,
+      ident.1 = null_clusters[[1]],
+      ident.2 = null_clusters[[2]],
+      min.pct = 0,
+      logfc.threshold = 0
+    )
+    null_scores <- null_markers$p_val
+    names(null_scores) <- rownames(null_markers)
+
+    list(data = null_object, p = null_scores)
+  }
+)
+
+null_pval <- list(
+  data = lapply(null_pval_list, `[[`, "data"),
+  p = lapply(null_pval_list, `[[`, "p")
+)
+```
+
+We pass the target and null p-values to `callDE()`. Marker calling uses the default target FDR of 0.05 in each replicate. The `record` column is the fraction of the 40 null replicates in which a gene is selected. We retain genes with `record >= 0.5`, corresponding to selection in at least 20 of 40 runs.
+```{r}
+original_pval <- original_markers$p_val
+names(original_pval) <- rownames(original_markers)
+
+res <- ClusterDE::callDE(original_pval, null_pval$p)
+stable_res <- res[res$record >= 0.5, ]
+
+nrow(stable_res)
+head(stable_res)
+```
+
+We visualize the top genes selected across the PCA-generated null replicates.
+```{r fig.width=10, fig.height=6}
+Seurat::FeaturePlot(
+  pbmc[, pbmc$seurat_clusters %in% c(3, 8)],
+  features = stable_res$gene[1:6],
+  ncol = 3
+)
+```
+
+Finally, we randomly select one null replicate, concatenate its log-normalized expression with the target data, and embed all cells in the same PCA and UMAP space to demonstrate the similarity between the reference data and synthetic data.
+```{r}
+set.seed(123)
+plot_rep <- sample(seq_along(null_data), 1)
+
+target_normalized <- Seurat::GetAssayData(pbmc_sub, layer = "data")
+null_normalized <- null_data[[plot_rep]]
+common_genes <- intersect(
+  rownames(target_normalized),
+  rownames(null_normalized)
+)
+
+target_normalized <- as.matrix(
+  target_normalized[common_genes, , drop = FALSE]
+)
+null_normalized <- as.matrix(
+  null_normalized[common_genes, , drop = FALSE]
+)
+
+mat <- t(cbind(target_normalized, null_normalized))
+pcs <- irlba::prcomp_irlba(
+  mat,
+  center = TRUE,
+  scale. = TRUE,
+  n = 30
+)$x
+embedding <- umap::umap(pcs)$layout
+colnames(embedding) <- c("UMAP1", "UMAP2")
+
+umap_data <- data.frame(
+  embedding,
+  Dataset = factor(
+    c(
+      rep("Reference data", ncol(target_normalized)),
+      rep("Synthetic data", ncol(null_normalized))
+    ),
+    levels = c("Reference data", "Synthetic data")
+  )
+)
+
+ggplot2::ggplot(
+  umap_data,
+  ggplot2::aes(x = UMAP1, y = UMAP2, color = Dataset)
+) +
+  ggplot2::geom_point(size = 0.8, alpha = 0.8) +
+  ggplot2::facet_wrap(~Dataset, nrow = 1) +
+  ggplot2::coord_equal() +
+  ggplot2::theme_classic() +
+  ggplot2::theme(legend.position = "none")
+```
+
+# Session information
+```{r}
+sessionInfo()
+```

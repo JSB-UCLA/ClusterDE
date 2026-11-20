@@ -7,8 +7,8 @@
 #' @param targetScores A named numeric vector of the DE scores from the target data, e.g., the p-values between two clusters from the real data.
 #' @param nullScores A named numeric vector of the DE scores from the synthetic null data, e.g., the p-values between two clusters from the null data.
 #' @param nlogTrans A logical value. If the input scores are p-values, take the \code{-log10} transformation since Clipper require larger scores represent more significant DE. Default is TRUE.
-#' @param FDR A numeric value of the target False Discovery Rate (FDR). Must be 'diff' or 'max'.
-#' @param contrastScore A string value of the way to construct contrast scores. The choice can be
+#' @param FDR A numeric value of the target False Discovery Rate (FDR). Default is 0.05.
+#' @param contrastScore A string value of the way to construct contrast scores. Must be 'diff' or 'max'. Default is 'diff'.
 #' @param correct A logical value. If TRUE, perform the correction to make the distribution of contrast scores approximately symmetric. Default is FALSE.
 #' @param threshold A string value of the threshold method. Must be "BC" or "DS". Default is "DS"
 #' @param ordering A logic value. If TRUE, order the genes in the returned table by their significance. Default is TRUE.
